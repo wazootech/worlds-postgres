@@ -2,9 +2,9 @@
  * PostgresRdfjsStore — durable RDF/JS Store over PostgreSQL.
  *
  * The PostgreSQL quad primitive for the Worlds ecosystem, packaged with the
- * worlds impl per the agreed pattern (`SqliteStore` in `@worlds/sqlite`,
- * `IndexeddbStore` in `@worlds/indexeddb`, `LibsqlRdfjsStore` in
- * `@worlds/libsql`).
+ * worlds impl per the agreed pattern (`SqliteStore` in `@wazootech/worlds-sqlite`,
+ * `IndexeddbStore` in `@wazootech/worlds-indexeddb`, `LibsqlRdfjsStore` in
+ * `@wazootech/worlds-libsql`).
  *
  * Layout (mirrors the sqlite/indexeddb shape 1:1):
  *
@@ -34,8 +34,11 @@
  * satisfies, so tests run fully in-memory.
  */
 import type * as rdfjs from "@rdfjs/types";
-import { DataFactory } from "@wazoo/sparql-engine";
-import type { Patch, TransactionContext } from "@worlds/sdk/quad-store";
+import { DataFactory } from "@wazootech/sparql-engine";
+import type {
+  Patch,
+  TransactionContext,
+} from "@wazootech/worlds-sdk/quad-store";
 import {
   createPostgresCommit,
   type PostgresCommitSearchOptions,

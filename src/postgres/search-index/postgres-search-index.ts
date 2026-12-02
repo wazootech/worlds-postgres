@@ -5,11 +5,11 @@ import type {
   SearchRequest,
   SearchResponse,
   SearchResult,
-} from "@worlds/sdk/search-index";
-import { buildSearchResultId } from "@worlds/sdk/search-index";
-import type { EmbeddingService } from "@worlds/sdk/search-index/embedding-service";
-import type { TextSplitterInterface } from "@worlds/sdk/search-index/quad-chunker";
-import type { QuadFilter } from "@worlds/sdk/quad-store";
+} from "@wazootech/worlds-sdk/search-index";
+import { buildSearchResultId } from "@wazootech/worlds-sdk/search-index";
+import type { EmbeddingService } from "@wazootech/worlds-sdk/search-index/embedding-service";
+import type { TextSplitterInterface } from "@wazootech/worlds-sdk/search-index/quad-chunker";
+import type { QuadFilter } from "@wazootech/worlds-sdk/quad-store";
 import { rebuildPostgresChunks } from "@/postgres/commit/postgres-rebuild.ts";
 import {
   DEFAULT_CHUNKS_TABLE,
@@ -25,10 +25,10 @@ import type { PostgresSql } from "@/postgres/sql/postgres-sql.ts";
 const XSD_STRING = "http://www.w3.org/2001/XMLSchema#string";
 const RDF_LANGSTRING = "http://www.w3.org/1999/02/22-rdf-syntax-ns#langString";
 
-/** Default search result limit for the hybrid path (mirrors @worlds/libsql). */
+/** Default search result limit for the hybrid path (mirrors @wazootech/worlds-libsql). */
 const DEFAULT_HYBRID_TOP_K = 100;
 
-/** RRF rank-offset constant, consistent with @worlds/libsql's 1/(60 + rank). */
+/** RRF rank-offset constant, consistent with @wazootech/worlds-libsql's 1/(60 + rank). */
 const RRF_K = 60;
 
 /**
@@ -67,7 +67,7 @@ export interface PostgresSearchIndexOptions {
   /**
    * textSplitter slices long literal values into multiple chunk rows at commit and
    * in reindex() (each row embedded and FTS-indexed separately), consistent
-   * with @worlds/libsql. Defaults to an identity splitter (one chunk per
+   * with @wazootech/worlds-libsql. Defaults to an identity splitter (one chunk per
    * textual literal, the original behavior).
    */
   textSplitter?: TextSplitterInterface;
@@ -97,7 +97,7 @@ interface HybridChunkRow {
  *   reference.
  *
  * - Hybrid (embeddingService set): Reciprocal Rank Fusion over the
- *   reindexed chunks table, consistent with @worlds/libsql — a keyword
+ *   reindexed chunks table, consistent with @wazootech/worlds-libsql — a keyword
  *   branch (`tsv @@ plainto_tsquery(ftsLanguage, ...)` ranked with
  *   `ts_rank_cd`) and a vector branch (`embedding <=> query_embedding`
  *   cosine, LIMIT topK), each ranked 1..topK and fused as
@@ -215,7 +215,7 @@ export class PostgresSearchIndex implements SearchIndexInterface {
   /**
    * hybridSearch fuses a tsvector keyword branch and a pgvector cosine
    * branch over the reindexed chunks table with Reciprocal Rank Fusion
-   * (`1/(60 + rank)` summed), consistent with @worlds/libsql. An embedding
+   * (`1/(60 + rank)` summed), consistent with @wazootech/worlds-libsql. An embedding
    * failure degrades to the keyword branch alone; an empty query runs the
    * vector branch alone. Requires the chunks table (see ensureSchema).
    */
@@ -233,7 +233,7 @@ export class PostgresSearchIndex implements SearchIndexInterface {
         vectorJson = JSON.stringify(Array.from(vector));
       } catch (error) {
         // Gracefully degrade to keyword-only search if the embedding
-        // service fails, mirroring @worlds/libsql.
+        // service fails, mirroring @wazootech/worlds-libsql.
         console.warn(
           `[Search Warning] Embedding service failure. Degrading to ` +
             `keyword-only search fallback. Reason: ${(error as Error).message}`,
@@ -266,7 +266,7 @@ export class PostgresSearchIndex implements SearchIndexInterface {
 
   /**
    * buildHybridQuery assembles the RRF fusion SQL over the chunks table,
-   * mirroring @worlds/libsql's buildSearchQuery structure: ranked keyword
+   * mirroring @wazootech/worlds-libsql's buildSearchQuery structure: ranked keyword
    * matches, ranked vector neighbors, a FULL OUTER JOIN fused by chunk id,
    * QuadFilter scoping on the chunk columns, and a final topK cut.
    */

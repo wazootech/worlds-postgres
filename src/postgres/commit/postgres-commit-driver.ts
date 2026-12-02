@@ -1,4 +1,4 @@
-import type { SqlCommitDriver } from "@worlds/sqlite/sql-core";
+import type { SqlCommitDriver } from "@wazootech/worlds-sqlite/sql-core";
 import {
   fromQuadRow,
   type QuadRow,

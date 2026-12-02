@@ -1,17 +1,17 @@
 /**
- * Runs the shared commit conformance suite (@worlds/sdk/testing) against
+ * Runs the shared commit conformance suite (@wazootech/worlds-sdk/testing) against
  * Postgres's real commit path, over PGlite: all ten cases, with the converged
  * contract (atomic commit, embedding failure throws, replace import keeps the
  * old graph on failure, default mode "incremental").
  *
- * Postgres commits through the shared SQL core (`@worlds/sqlite/sql-core`) in
+ * Postgres commits through the shared SQL core (`@wazootech/worlds-sqlite/sql-core`) in
  * one SQL transaction and projects chunk rows at commit, so nothing is excluded.
  * `commit-atomicity.test.ts` adds the quad-side checks the suite's chunk-only
  * view cannot make, and `reindex-atomicity.test.ts` pins the reindex contract.
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runCommitConformanceSuite } from "@worlds/sdk/testing";
+import { runCommitConformanceSuite } from "@wazootech/worlds-sdk/testing";
 import { createPostgresCommitHarness } from "./postgres-commit-subject.ts";
 
 test("PostgresRdfjsStore passes the shared commit conformance suite", async () => {

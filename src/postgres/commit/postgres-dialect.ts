@@ -1,4 +1,4 @@
-import type { SqlDialect } from "@worlds/sqlite/sql-core";
+import type { SqlDialect } from "@wazootech/worlds-sqlite/sql-core";
 import {
   quadKey,
   splitQuadKey,

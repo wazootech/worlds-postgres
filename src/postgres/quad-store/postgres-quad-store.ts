@@ -3,11 +3,11 @@ import type {
   ExportResponse,
   ImportRequest,
   QuadStoreInterface,
-} from "@worlds/sdk/quad-store";
+} from "@wazootech/worlds-sdk/quad-store";
 import {
   exportQuadsResponse,
   materializeImportQuads,
-} from "@worlds/sdk/quad-store";
+} from "@wazootech/worlds-sdk/quad-store";
 import { PostgresRdfjsStore } from "@/postgres/rdfjs-store/postgres-rdfjs-store.ts";
 import type { PostgresCommitSearchOptions } from "@/postgres/commit/postgres-commit.ts";
 import type { PostgresSql } from "@/postgres/sql/postgres-sql.ts";

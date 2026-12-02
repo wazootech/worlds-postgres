@@ -2,7 +2,7 @@
 import type * as rdfjs from "@rdfjs/types";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DataFactory } from "@wazoo/sparql-engine";
+import { DataFactory } from "@wazootech/sparql-engine";
 import { createPGliteSql } from "@/postgres/sql/pglite-adapter.ts";
 import { PostgresRdfjsStore } from "@/postgres/rdfjs-store/postgres-rdfjs-store.ts";
 

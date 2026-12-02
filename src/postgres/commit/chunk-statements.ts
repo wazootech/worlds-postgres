@@ -1,4 +1,4 @@
-import type { EmbeddedChunk } from "@worlds/sdk/search-index/quad-chunker";
+import type { EmbeddedChunk } from "@wazootech/worlds-sdk/search-index/quad-chunker";
 import type { PostgresStatement } from "./postgres-commit-driver.ts";
 
 /** escapeLike escapes LIKE wildcards so a quad id prefix match stays exact. */

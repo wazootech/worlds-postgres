@@ -1,6 +1,6 @@
-import type { EmbeddingService } from "@worlds/sdk/search-index/embedding-service";
-import type { TextSplitterInterface } from "@worlds/sdk/search-index/quad-chunker";
-import type { SqlProjectionOptions } from "@worlds/sqlite/sql-core";
+import type { EmbeddingService } from "@wazootech/worlds-sdk/search-index/embedding-service";
+import type { TextSplitterInterface } from "@wazootech/worlds-sdk/search-index/quad-chunker";
+import type { SqlProjectionOptions } from "@wazootech/worlds-sqlite/sql-core";
 
 /** DEFAULT_CHUNKS_TABLE is the search chunks table name unless configured. */
 export const DEFAULT_CHUNKS_TABLE = "worlds_search_chunks";
@@ -15,7 +15,7 @@ export const MAX_VECTOR_DIMENSION = 1536;
  * IDENTITY_TEXT_SPLITTER yields one chunk per textual literal, the behavior
  * when no textSplitter is configured. Pass a real splitter (for example
  * LangChain's RecursiveCharacterTextSplitter) to break long literals into
- * several chunk rows, consistent with @worlds/libsql.
+ * several chunk rows, consistent with @wazootech/worlds-libsql.
  */
 export const IDENTITY_TEXT_SPLITTER: TextSplitterInterface = {
   createDocuments(texts, metadatas) {

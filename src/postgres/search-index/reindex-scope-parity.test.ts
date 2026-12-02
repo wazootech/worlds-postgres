@@ -10,8 +10,8 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DataFactory } from "@wazoo/sparql-engine";
-import type { EmbeddingService } from "@worlds/sdk/search-index/embedding-service";
+import { DataFactory } from "@wazootech/sparql-engine";
+import type { EmbeddingService } from "@wazootech/worlds-sdk/search-index/embedding-service";
 import {
   CONFORMANCE_VECTOR_DIMENSIONS,
   createPostgresCommitHarness,

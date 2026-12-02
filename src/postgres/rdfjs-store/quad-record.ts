@@ -1,10 +1,10 @@
 import type * as rdfjs from "@rdfjs/types";
-import { DataFactory } from "@wazoo/sparql-engine";
+import { DataFactory } from "@wazootech/sparql-engine";
 import { termKey } from "@/postgres/term/term-key.ts";
 
 /**
  * Lossless, JSON-serializable term encoding — the same scheme
- * `@worlds/sqlite` and `@worlds/indexeddb` use. Every term is reconstructed
+ * `@wazootech/worlds-sqlite` and `@wazootech/worlds-indexeddb` use. Every term is reconstructed
  * exactly: literal language, direction, and datatype are preserved, and
  * RDF-star triple terms (including nested ones) round-trip structurally.
  * Stored as a JSONB `payload` column; the four term-key columns are the
