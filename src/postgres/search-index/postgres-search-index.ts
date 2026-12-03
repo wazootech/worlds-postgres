@@ -421,7 +421,7 @@ export class PostgresSearchIndex implements SearchIndexInterface {
     }
     const excludeParts = criteriaSql(exclude, true);
     if (excludeParts.length > 0) {
-      where.push(`(${excludeParts.join(" OR ")})`);
+      where.push(`(${excludeParts.join(" AND ")})`);
     }
     return { where };
   }
