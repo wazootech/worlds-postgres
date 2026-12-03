@@ -7,8 +7,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { rejected } from "@/postgres/testing/assertions.ts";
-import { DataFactory } from "@wazoo/sparql-engine";
-import { FakeEmbeddingService } from "@worlds/sdk/search-index/embedding-service";
+import { DataFactory } from "@wazootech/sparql-engine";
+import { FakeEmbeddingService } from "@wazootech/worlds-sdk/search-index/embedding-service";
 import { createPostgresWorldsSdk } from "@/postgres/sdk/mod.ts";
 import { createPGliteSql } from "@/postgres/sql/pglite-adapter.ts";
 import {

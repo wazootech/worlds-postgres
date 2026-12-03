@@ -1,6 +1,12 @@
-import type { Patch, TransactionContext } from "@worlds/sdk/quad-store";
-import type { SearchIndexOnImport } from "@worlds/sdk/search-index";
-import { commitSqlPatch, type SqlCommitSummary } from "@worlds/sqlite/sql-core";
+import type {
+  Patch,
+  TransactionContext,
+} from "@wazootech/worlds-sdk/quad-store";
+import type { SearchIndexOnImport } from "@wazootech/worlds-sdk/search-index";
+import {
+  commitSqlPatch,
+  type SqlCommitSummary,
+} from "@wazootech/worlds-sqlite/sql-core";
 import type { PostgresSql } from "@/postgres/sql/postgres-sql.ts";
 import { createPostgresCommitDriver } from "./postgres-commit-driver.ts";
 import { createPostgresDialect } from "./postgres-dialect.ts";

@@ -6,12 +6,12 @@ import type * as rdfjs from "@rdfjs/types";
  * nesting handled recursively. Two terms produce the same key exactly when
  * they are the same RDF term, so termKey is a sound hash-index key.
  *
- * This is the same scheme `@wazoo/sparql-engine` uses for its stores; the
+ * This is the same scheme `@wazootech/sparql-engine` uses for its stores; the
  * term-key parity suite (`src/postgres/rdfjs-store/term-key-parity.test.ts`)
  * asserts equivalence against the published engine so row keys never diverge
  * between the two packages. Vendored in-repo (the store must not import the
- * engine) per the org convention established by `@worlds/sqlite` and
- * `@worlds/indexeddb`.
+ * engine) per the org convention established by `@wazootech/worlds-sqlite` and
+ * `@wazootech/worlds-indexeddb`.
  */
 export function termKey(term: rdfjs.Term): string {
   switch (term.termType) {

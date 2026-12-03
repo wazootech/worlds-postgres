@@ -1,7 +1,7 @@
 /**
  * Phase-4 parity suite (workspace#65, #72) — consumes the shared
- * @worlds/sdk/testing harness with the zero-dependency in-memory reference
- * (@worlds/sdk/memory's createMemoryWorldsSdk) against the postgres SDK facade
+ * @wazootech/worlds-sdk/testing harness with the zero-dependency in-memory reference
+ * (@wazootech/worlds-sdk/memory's createMemoryWorldsSdk) against the postgres SDK facade
  * (createPostgresWorldsSdk over the real PostgresRdfjsStore, PGlite substrate).
  *
  * Every candidate factory call gets a fresh in-memory PGlite instance, so
@@ -13,9 +13,9 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parityCorpus, runParitySuite } from "@worlds/sdk/testing";
-import { createMemoryWorldsSdk } from "@worlds/sdk/memory";
-import type { WorldsSdkInterface } from "@worlds/sdk";
+import { parityCorpus, runParitySuite } from "@wazootech/worlds-sdk/testing";
+import { createMemoryWorldsSdk } from "@wazootech/worlds-sdk/memory";
+import type { WorldsSdkInterface } from "@wazootech/worlds-sdk";
 import { createPostgresWorldsSdk } from "@/postgres/sdk/mod.ts";
 import { createPGliteSql } from "@/postgres/sql/pglite-adapter.ts";
 
@@ -24,7 +24,7 @@ async function createFreshPostgresWorldsSdk(): Promise<WorldsSdkInterface> {
   return await createPostgresWorldsSdk({ sql });
 }
 
-test("parity suite - @worlds/postgres agrees with the in-memory reference on the full corpus", async () => {
+test("parity suite - @wazootech/worlds-postgres agrees with the in-memory reference on the full corpus", async () => {
   const report = await runParitySuite({
     reference: () => createMemoryWorldsSdk(),
     candidate: () => createFreshPostgresWorldsSdk(),

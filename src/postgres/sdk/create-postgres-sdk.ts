@@ -1,9 +1,9 @@
-import type { SparqlEngineInterface } from "@wazoo/sparql-engine";
-import { WazooSparqlEngine } from "@wazoo/sparql-engine";
-import { WorldsSdk, type WorldsSdkInterface } from "@worlds/sdk";
-import type { SearchIndexOnImport } from "@worlds/sdk/search-index";
-import type { EmbeddingService } from "@worlds/sdk/search-index/embedding-service";
-import type { TextSplitterInterface } from "@worlds/sdk/search-index/quad-chunker";
+import type { SparqlEngineInterface } from "@wazootech/sparql-engine";
+import { WazooSparqlEngine } from "@wazootech/sparql-engine";
+import { WorldsSdk, type WorldsSdkInterface } from "@wazootech/worlds-sdk";
+import type { SearchIndexOnImport } from "@wazootech/worlds-sdk/search-index";
+import type { EmbeddingService } from "@wazootech/worlds-sdk/search-index/embedding-service";
+import type { TextSplitterInterface } from "@wazootech/worlds-sdk/search-index/quad-chunker";
 import { PostgresQuadStore } from "@/postgres/quad-store/mod.ts";
 import { PostgresSearchIndex } from "@/postgres/search-index/mod.ts";
 import { PostgresRdfjsStore } from "@/postgres/rdfjs-store/mod.ts";

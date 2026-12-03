@@ -1,5 +1,8 @@
-import type { ReindexRequest, ReindexResponse } from "@worlds/sdk/search-index";
-import { rebuildSqlSearchIndexWithCounts } from "@worlds/sqlite/sql-core";
+import type {
+  ReindexRequest,
+  ReindexResponse,
+} from "@wazootech/worlds-sdk/search-index";
+import { rebuildSqlSearchIndexWithCounts } from "@wazootech/worlds-sqlite/sql-core";
 import type { PostgresSql } from "@/postgres/sql/postgres-sql.ts";
 import { createPostgresCommitDriver } from "./postgres-commit-driver.ts";
 import { createPostgresDialect } from "./postgres-dialect.ts";

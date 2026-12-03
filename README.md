@@ -5,54 +5,36 @@
   <br /><br />
   <em>PostgreSQL quad store and search index for Worlds.</em>
   <br /><br />
+  <a href="https://www.npmjs.com/package/@wazootech/worlds-postgres"><img src="https://img.shields.io/npm/v/@wazootech/worlds-postgres" alt="npm" /></a>
   <a href="https://github.com/wazootech/worlds-postgres"><img src="https://img.shields.io/badge/GitHub-black?logo=github" alt="GitHub" /></a>
   <a href="https://deepwiki.com/wazootech/worlds-postgres"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki" /></a>
 </p>
 
-Standalone PostgreSQL quad store and search index package extracted for the
-[`@worlds`](https://jsr.io/@worlds) ecosystem.
+PostgreSQL quad store and search index for
+[`@wazootech/worlds-sdk`](https://www.npmjs.com/package/@wazootech/worlds-sdk).
 
 ## Install
 
-### Package managers
-
 ```sh
-# Deno (first-class JSR support)
-deno add jsr:@worlds/postgres
-
-# Bun / npm / pnpm / Yarn (via JSR npm compatibility layer)
-npx jsr add @worlds/postgres
+npm install @wazootech/worlds-postgres postgres       # Node.js 22.13 or newer
+bun add @wazootech/worlds-postgres postgres           # Bun
+deno add npm:@wazootech/worlds-postgres npm:postgres  # Deno
 ```
 
-### CDN (browser / no build step)
+Deno waits a day before it installs a new release. To get one sooner, add
+`--minimum-dependency-age=0` to the command.
 
-[esm.sh](https://esm.sh) serves JSR packages as ES modules — no install, no
-bundler needed.
+[`postgres`](https://github.com/porsager/postgres) (postgres.js) is the client you
+open and pass in. For tests and local work without a server, use `createPGliteSql`
+from the main export instead: it runs Postgres in the same process, with
+[PGlite](https://pglite.dev), which this package installs. The other exports don't
+load PGlite.
 
-```js
-import { createPostgresWorldsSdk } from "https://esm.sh/jsr/@worlds/postgres@0.2.0";
-```
-
-With an import map:
-
-```html
-<script type="importmap">
-  {
-    "imports": {
-      "@worlds/postgres": "https://esm.sh/jsr/@worlds/postgres@0.2.0"
-    }
-  }
-</script>
-<script type="module">
-  import { createPostgresWorldsSdk } from "@worlds/postgres";
-</script>
-```
-
-Pin to an exact build for deterministic caching:
-
-```js
-import { createPostgresWorldsSdk } from "https://esm.sh/jsr/@worlds/postgres@0.2.0?pin=v1724100000";
-```
+Versions up to 0.4.2 were published on JSR as `@worlds/postgres`. Only the name and
+the registry changed: every import path and export is the same, and so are the
+tables. Move every Wazoo package in an app at once, because an app that mixes old
+and new names loads two copies of the SPARQL engine, and two copies can merge
+unrelated blank nodes in stored data.
 
 ## Usage
 
@@ -61,7 +43,7 @@ engine) over a shared `postgres.Sql` surface:
 
 ```typescript
 import postgres from "postgres";
-import { createPostgresWorldsSdk } from "@worlds/postgres/sdk";
+import { createPostgresWorldsSdk } from "@wazootech/worlds-postgres/sdk";
 
 const sql = postgres("postgres://localhost/worlds");
 const sdk = await createPostgresWorldsSdk({ sql });
@@ -70,9 +52,9 @@ const sdk = await createPostgresWorldsSdk({ sql });
 Reference subpaths mirror the other Worlds backends:
 
 ```typescript
-import { PostgresQuadStore } from "@worlds/postgres/quad-store";
-import { PostgresSearchIndex } from "@worlds/postgres/search-index";
-import { PostgresRdfjsStore } from "@worlds/postgres/rdfjs-store";
+import { PostgresQuadStore } from "@wazootech/worlds-postgres/quad-store";
+import { PostgresSearchIndex } from "@wazootech/worlds-postgres/search-index";
+import { PostgresRdfjsStore } from "@wazootech/worlds-postgres/rdfjs-store";
 ```
 
 ## Hybrid search
@@ -86,11 +68,11 @@ import { PostgresRdfjsStore } from "@worlds/postgres/rdfjs-store";
   chunks table — a tsvector keyword branch (`to_tsvector`/`plainto_tsquery` in
   the configured `ftsLanguage`, default `"english"`) and a pgvector cosine
   branch, each ranked 1..topK and fused as `1/(60 + rank)` summed, consistent
-  with `@worlds/libsql`. A query-time embedding failure degrades to the keyword
+  with `@wazootech/worlds-libsql`. A query-time embedding failure degrades to the keyword
   branch; an empty query runs the vector branch alone.
 
 ```typescript
-import { createPostgresWorldsSdk } from "@worlds/postgres/sdk";
+import { createPostgresWorldsSdk } from "@wazootech/worlds-postgres/sdk";
 
 const sdk = await createPostgresWorldsSdk({
   sql,
@@ -107,12 +89,12 @@ const { results } = await sdk.search({ query: "hybrid query" });
 Commits slice and `reindex()` slices long literal values into chunk rows via the
 optional `textSplitter` (any `TextSplitterInterface`, e.g. LangChain's
 `RecursiveCharacterTextSplitter`) — each piece is embedded and FTS-indexed
-separately, consistent with `@worlds/libsql`. Without a splitter, one chunk row
+separately, consistent with `@wazootech/worlds-libsql`. Without a splitter, one chunk row
 per textual literal is written (the identity default).
 
 ### Commit path
 
-Commits run the shared SQL commit core (`@worlds/sqlite/sql-core`, the same
+Commits run the shared SQL commit core (`@wazootech/worlds-sqlite/sql-core`, the same
 `commitSqlPatch` the other SQL backends use) over a Postgres driver and dialect.
 With an `embeddingService` set, a commit writes its quads, deletions,
 replace-import wipe and chunk rows in **one SQL transaction**, so it lands whole
@@ -136,8 +118,8 @@ transaction.
 ## Parity
 
 `bun run ci` runs a full-corpus parity suite (`runParitySuite` from
-`@worlds/sdk/testing`) comparing `createPostgresWorldsSdk` against the portable
-in-memory reference (`@worlds/sdk/memory`) over PGlite — search ordering is
+`@wazootech/worlds-sdk/testing`) comparing `createPostgresWorldsSdk` against the portable
+in-memory reference (`@wazootech/worlds-sdk/memory`) over PGlite — search ordering is
 compared set-wise, since SQL keyword-scan order is not a parity contract. The
 shared commit conformance suite (`runCommitConformanceSuite`) runs against the
 real commit path too, with all ten cases and the converged contract (atomic
@@ -146,29 +128,30 @@ commit, embedding failure throws, default `"incremental"`); see
 
 ## Development
 
-```bash
-bun install
-bun run ci
-```
+`bun install` sets up, `bun run ci` runs every check on the source, and
+`bun run build && bun run check:package` builds the npm package, installs it in an
+empty project, and uses it on Node.js, Bun and Deno, which must all be on your
+PATH. CI runs that on Linux and Windows.
 
-Dry-run a JSR publish locally:
-
-```bash
-bun run publish:dry
-```
-
-## Publishing to JSR
+## Releases
 
 Every push to `main` runs the [Publish workflow](.github/workflows/publish.yml),
-which publishes only when `deno.json`'s `version` is not yet on JSR:
+which publishes only when `package.json`'s `version` is not yet on npm:
 
 - **Release PR** (bumps `version`): merging it publishes the new version of
-  `@worlds/postgres`.
+  `@wazootech/worlds-postgres`.
 - **Routine PR** (no bump): the Publish job skips green with a notice. That is
   expected, not a failure.
 
-To release, bump `version` in `jsr.json` (minor for additive public API, patch
-for fixes) in the PR that should ship, and keep `package.json`'s dependency
-ranges in step with `jsr.json`'s imports (`bun run check:manifests` fails CI
-otherwise). The publish goes through `bunx jsr publish`; `deno.lock` is
-regenerated on every run and is git-ignored so the tree stays clean.
+To release, bump `version` in `package.json` (a patch, unless the change breaks
+callers) in the PR that should ship. A version with a suffix, such as
+`0.5.0-rc.0`, goes to the `next` tag instead of `latest`.
+
+npm accepts the publish because this repository's `publish.yml` is the package's
+trusted publisher, so there is no npm token to store or rotate. After publishing,
+a second job installs the new version from npm and checks it. If only that job
+fails, re-run it on its own.
+
+## License
+
+[MIT](LICENSE)

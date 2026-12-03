@@ -1,6 +1,6 @@
-import type { CommitConformanceSubject } from "@worlds/sdk/testing";
-import type { SearchIndexOnImport } from "@worlds/sdk/search-index";
-import type { EmbeddingService } from "@worlds/sdk/search-index/embedding-service";
+import type { CommitConformanceSubject } from "@wazootech/worlds-sdk/testing";
+import type { SearchIndexOnImport } from "@wazootech/worlds-sdk/search-index";
+import type { EmbeddingService } from "@wazootech/worlds-sdk/search-index/embedding-service";
 import { buildPostgresSchemaSql } from "@/postgres/schema/postgres-schema-builder.ts";
 import { PostgresRdfjsStore } from "@/postgres/rdfjs-store/postgres-rdfjs-store.ts";
 import { PostgresSearchIndex } from "@/postgres/search-index/postgres-search-index.ts";

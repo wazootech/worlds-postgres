@@ -1,4 +1,4 @@
-import type { QuadFilter } from "@worlds/sdk/quad-store";
+import type { QuadFilter } from "@wazootech/worlds-sdk/quad-store";
 
 /** Criteria is one side (include or exclude) of a QuadFilter. */
 type Criteria = NonNullable<QuadFilter["include"]>;

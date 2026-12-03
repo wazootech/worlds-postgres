@@ -1,14 +1,22 @@
 # AI agent coding guidelines
 
-- This repo is the standalone `@worlds/postgres` package. Keep imports local to
+- This repo is the standalone `@wazootech/worlds-postgres` package. Keep imports local to
   this repo and use `@/postgres/...` for in-repo absolute imports.
-- Public exports live in `jsr.json` and are mirrored in `package.json`
-  (`bun run check:manifests` fails on drift); keep `src/mod.ts` as the root
-  barrel.
+- Public exports live in `exports` in `package.json`, with a matching `entry` in
+  `tsdown.config.ts`; keep `src/mod.ts` as the root barrel.
+  `scripts/package-exports.json` lists every exported name: update it when you add
+  or remove one on purpose.
+- The published package is `dist/`, which `bun run build` makes. Nothing is
+  bundled into it: `deps` in `tsdown.config.ts` fails the build if that changes.
+  `dependencies` holds only what the built files import. Only the main export may
+  load PGlite, so an app that uses `./sdk` with a server doesn't load it.
+- After a change to exports, dependencies or the build, run
+  `bun run build && bun run check:package`. Merging a new `version` to `main`
+  publishes it to npm (see [Releases](README.md#releases)). Never run
+  `npm publish` by hand.
 - Follow the existing JSDoc and naming style in the source files.
 - Tooling is Bun: `bun install`, then `bun run ci` (format, lint, type check,
-  manifest check, tests). Format with `bun fmt --no-script`. Publishing goes
-  through `bunx jsr publish`.
+  tests). Format with `bun fmt --no-script`.
 - Tests use `node:test` and `node:assert/strict` (plus the helpers in
   `src/postgres/testing/assertions.ts`), so keep tests and source free of
   `Deno.*` APIs and `@std/*` imports; the package still serves Deno consumers.
