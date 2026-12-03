@@ -66,6 +66,7 @@
     "test": "bun test --timeout 120000",
     "build": "tsdown",
     "check:package": "bun scripts/check-package.ts",
+    "mutation": "stryker run",
     "ci": "bun run fmt:check && bun run lint && bun run check && bun run test"
   },
   "dependencies": {
@@ -79,6 +80,7 @@
   "devDependencies": {
     "@langchain/core": "^1.2.9",
     "@langchain/textsplitters": "^1.0.1",
+    "@stryker-mutator/core": "10.1.1",
     "@types/node": "^22.10.0",
     "oxlint": "1.95.0",
     "tsdown": "0.23.7",
