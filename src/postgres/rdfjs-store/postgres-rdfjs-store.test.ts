@@ -199,6 +199,33 @@ test("transaction commit is atomic and rollback discards", async () => {
   }
 });
 
+test("the last operation on a quad in one transaction wins", async () => {
+  const fact = quadOf("alice", "knows", "bob");
+  for (const stored of [true, false]) {
+    const { store, close } = await freshStore();
+    try {
+      if (stored) store.addQuad(fact);
+      await store.flush();
+
+      const insertThenDelete = store.createTransaction();
+      insertThenDelete.add(fact);
+      insertThenDelete.delete(fact);
+      await insertThenDelete.commit();
+      assert.deepStrictEqual(await collect(store), []);
+
+      if (stored) store.addQuad(fact);
+      await store.flush();
+      const deleteThenInsert = store.createTransaction();
+      deleteThenInsert.delete(fact);
+      deleteThenInsert.add(fact);
+      await deleteThenInsert.commit();
+      assert.deepStrictEqual((await collect(store)).length, 1);
+    } finally {
+      await close();
+    }
+  }
+});
+
 test("applyPatch replace mode clears the store first", async () => {
   const { store, close } = await freshStore();
   try {
