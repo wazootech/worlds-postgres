@@ -17,13 +17,13 @@
 - Follow the existing JSDoc and naming style in the source files.
 - Tooling is Bun: `bun install`, then `bun run ci` (format, lint, type check,
   tests). Format with `bun fmt --no-script`.
-- `bun run mutation` finds gaps in the tests: Stryker changes the code in small ways
-  and lists every change that no test notices. It runs each week
-  ([`mutation.yml`](.github/workflows/mutation.yml)) and only reports. Locally, run
-  one file, with its area from `stryker.config.mjs`:
-  `MUTATION_AREA=commit bun run mutation --mutate src/postgres/sql/pglite-adapter.ts`.
-  Some survivors behave the same as the original, so don't write a test just to raise
-  the score.
+- After writing tests, run
+  `bun run mutation --mutate src/postgres/sql/pglite-adapter.ts` on the source files
+  they cover, one by one or with commas. Add `:10-40` to a path to check only those
+  lines. Stryker changes the code in small ways and lists each change that no test
+  noticed ("Survived"). Read that list: each one is a gap in the tests, or a change
+  that makes no difference. Don't write a test just to raise the score, and don't
+  run it in CI.
 - Tests use `node:test` and `node:assert/strict` (plus the helpers in
   `src/postgres/testing/assertions.ts`), so keep tests and source free of
   `Deno.*` APIs and `@std/*` imports; the package still serves Deno consumers.

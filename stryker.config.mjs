@@ -1,52 +1,36 @@
 import process from "node:process";
 
-// Each change runs the area's whole test command, and one test here takes about a
-// second because it starts its own PGlite. So the source is split into areas, and
-// each area runs only the tests that cover it. mutation.yml runs one job per area.
-const areas = {
-  commit: {
-    mutate: [
-      "src/postgres/commit/**/*.ts",
-      "!src/postgres/commit/postgres-rebuild.ts",
-      "src/postgres/quad-store/**/*.ts",
-      "src/postgres/schema/**/*.ts",
-      "src/postgres/sdk/**/*.ts",
-      "src/postgres/sql/**/*.ts",
-    ],
-    tests: "src/postgres/commit/ src/postgres/schema/ src/postgres/testing/",
-  },
-  "rdfjs-store": {
-    mutate: ["src/postgres/rdfjs-store/**/*.ts", "src/postgres/term/**/*.ts"],
-    tests: "src/postgres/rdfjs-store/",
-  },
-  "search-index": {
-    mutate: [
-      "src/postgres/search-index/**/*.ts",
-      "src/postgres/commit/postgres-rebuild.ts",
-    ],
-    tests: "src/postgres/search-index/",
-  },
-};
+// The tests that cover each part of the source; the first match counts. Each change runs
+// them all, and most start their own PGlite, so the whole suite would take too long.
+const root = "src/postgres";
+const suites = [
+  [`${root}/rdfjs-store/`, [`${root}/rdfjs-store/`]],
+  [`${root}/term/`, [`${root}/rdfjs-store/`]],
+  [`${root}/search-index/`, [`${root}/search-index/`]],
+  [`${root}/commit/postgres-rebuild.ts`, [`${root}/search-index/`]],
+  [root, [`${root}/commit/`, `${root}/schema/`, `${root}/testing/`]],
+];
 
-const area = areas[process.env.MUTATION_AREA];
-if (!area) {
-  throw new Error(
-    `Set MUTATION_AREA to one of: ${Object.keys(areas).join(", ")}`,
-  );
+const at = process.argv.findIndex((arg) => arg === "--mutate" || arg === "-m");
+if (at === -1) {
+  throw new Error("Name the files: bun run mutation --mutate <path>");
 }
+const files = process.argv[at + 1].split(",");
+const tests = files.flatMap(
+  (file) => suites.find(([start]) => file.startsWith(start))?.[1] ?? [],
+);
 
 export default {
   testRunner: "command",
   commandRunner: {
     // The parity suite is one 35-second test, too slow to run for every change.
-    command: `bun test --bail --timeout 120000 --path-ignore-patterns "**/parity-suite.test.ts" ${area.tests}`,
+    command: `bun test --bail --timeout 120000 --path-ignore-patterns "**/parity-suite.test.ts" ${tests.join(" ")}`,
   },
   coverageAnalysis: "off",
-  mutate: [...area.mutate, "!src/**/*.test.ts"],
-  concurrency: 4,
-  // Stryker times the tests alone, then runs four at once, which is slower. With the
-  // usual limit (1.5 times), tests that were only slow counted as caught.
+  concurrency: 2,
+  // Two test runs go at once, which is slower than the one Stryker times first. With
+  // the usual limit (1.5 times), tests that were only slow counted as caught.
   timeoutFactor: 5,
-  reporters: ["clear-text", "html", "json"],
+  reporters: ["clear-text", "html"],
   thresholds: { break: null },
 };
