@@ -6,6 +6,7 @@
   <em>PostgreSQL quad store and search index for Worlds.</em>
   <br /><br />
   <a href="https://www.npmjs.com/package/@wazootech/worlds-postgres"><img src="https://img.shields.io/npm/v/@wazootech/worlds-postgres" alt="npm" /></a>
+  <a href="https://www.npmjs.com/package/@wazootech/worlds-postgres"><img src="https://img.shields.io/npm/dm/%40wazootech%2Fworlds-postgres" alt="npm downloads" /></a>
   <a href="https://github.com/wazootech/worlds-postgres"><img src="https://img.shields.io/badge/GitHub-black?logo=github" alt="GitHub" /></a>
   <a href="https://deepwiki.com/wazootech/worlds-postgres"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki" /></a>
 </p>
