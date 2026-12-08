@@ -1,5 +1,6 @@
 import type { QuadFilter } from "@wazootech/worlds-sdk/quad-store";
 import type { SearchRequest } from "@wazootech/worlds-sdk/search-index";
+import { replaceNul } from "@/postgres/term/nul-escape.ts";
 
 /** Default search result limit for the hybrid path (mirrors @wazootech/worlds-libsql). */
 const DEFAULT_HYBRID_TOP_K = 100;
@@ -76,7 +77,7 @@ export function buildHybridQuery(
 
   const branches: { name: string; sql: string }[] = [];
   if (request.query.trim().length > 0) {
-    const query = `plainto_tsquery(${bind(options.ftsLanguage)}::regconfig, ${bind(request.query)})`;
+    const query = `plainto_tsquery(${bind(options.ftsLanguage)}::regconfig, ${bind(replaceNul(request.query))})`;
     branches.push({
       name: "fts_matches",
       sql: `SELECT id, row_number() OVER (ORDER BY ts_rank_cd(tsv, ${query}) DESC) AS rank_number

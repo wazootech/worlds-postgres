@@ -2,8 +2,8 @@ import type { SqlCommitDriver } from "@wazootech/worlds-sqlite/sql-core";
 import {
   fromQuadRow,
   type QuadRow,
-  splitQuadKey,
 } from "@/postgres/rdfjs-store/quad-record.ts";
+import { rowQuadKey, splitQuadKey } from "@/postgres/rdfjs-store/quad-key.ts";
 import type { PostgresSql } from "@/postgres/sql/postgres-sql.ts";
 
 /** PostgresStatement is one parameterized statement for `PostgresSql.unsafe`. */
@@ -73,9 +73,7 @@ export function createPostgresCommitDriver(
           "AND q.okey = x.okey AND q.gkey = x.gkey",
         [JSON.stringify(records)],
       );
-      return new Set(
-        rows.map((row) => [row.skey, row.pkey, row.okey, row.gkey].join("\0")),
-      );
+      return new Set(rows.map((row) => rowQuadKey(row)));
     },
 
     async streamQuads({ after, pageSize }) {

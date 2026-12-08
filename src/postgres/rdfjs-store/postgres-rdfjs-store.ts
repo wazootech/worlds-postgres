@@ -46,13 +46,12 @@ import {
 import type { PostgresSql } from "@/postgres/sql/postgres-sql.ts";
 import {
   fromQuadRow,
-  quadKey,
   type QuadRow,
-  splitQuadKey,
   toQuadRow,
 } from "@/postgres/rdfjs-store/quad-record.ts";
+import { quadKey, splitQuadKey } from "@/postgres/rdfjs-store/quad-key.ts";
 import { PgQuadStream } from "@/postgres/rdfjs-store/pg-quad-stream.ts";
-import { termKey } from "@/postgres/term/term-key.ts";
+import { storageKey } from "@/postgres/term/nul-escape.ts";
 
 /**
  * PostgresRdfjsStoreOptions configures PostgresRdfjsStore.
@@ -319,7 +318,7 @@ export class PostgresRdfjsStore implements rdfjs.Store<rdfjs.Quad> {
     ): void => {
       if (term != null) {
         where.push(`${column} = $${args.length + 1}`);
-        args.push(termKey(term));
+        args.push(storageKey(term));
       }
     };
     bind("skey", subject);

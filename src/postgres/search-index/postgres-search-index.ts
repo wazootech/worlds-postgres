@@ -16,14 +16,10 @@ import {
   IDENTITY_TEXT_SPLITTER,
   MAX_VECTOR_DIMENSION,
 } from "@/postgres/commit/search-projection.ts";
-import { fromQuadRow } from "@/postgres/rdfjs-store/quad-record.ts";
-import { quadFilterSql } from "./quad-filter-sql.ts";
+import { keywordScanSearch } from "./keyword-scan.ts";
 import { buildHybridQuery } from "./hybrid-query-sql.ts";
 import { quoteFtsLanguage } from "@/postgres/schema/postgres-schema-builder.ts";
 import type { PostgresSql } from "@/postgres/sql/postgres-sql.ts";
-
-const XSD_STRING = "http://www.w3.org/2001/XMLSchema#string";
-const RDF_LANGSTRING = "http://www.w3.org/1999/02/22-rdf-syntax-ns#langString";
 
 /**
  * PostgresSearchIndexOptions defines configuration options for PostgresSearchIndex.
@@ -145,65 +141,7 @@ export class PostgresSearchIndex implements SearchIndexInterface {
     if (this.embeddingService) {
       return await this.hybridSearch(request);
     }
-    return await this.keywordScanSearch(request);
-  }
-
-  /**
-   * keywordScanSearch is the parity keyword path: a SQL scan over the live
-   * quads table matching the reference's exact substring semantics.
-   */
-  private async keywordScanSearch(
-    request: SearchRequest,
-  ): Promise<SearchResponse> {
-    const query = request.query;
-    const where: string[] = [
-      `payload->'o'->>'t' = 'L'`,
-      `payload->'o'->>'dt' IN ($1, $2)`,
-    ];
-    const params: string[] = [XSD_STRING, RDF_LANGSTRING];
-    const bind = (value: string): string => {
-      params.push(value);
-      return `$${params.length}`;
-    };
-
-    // Case-insensitive substring, escaping LIKE wildcards so the query is
-    // treated literally (matching the reference's String.includes).
-    const escaped = query
-      .replaceAll("\\", "\\\\")
-      .replaceAll("%", "\\%")
-      .replaceAll("_", "\\_");
-    where.push(
-      `lower(payload->'o'->>'v') LIKE '%' || lower(${bind(
-        escaped,
-      )}) || '%' ESCAPE '\\'`,
-    );
-
-    const scoping = {
-      where: quadFilterSql(bind, request.include, request.exclude),
-    };
-    where.push(...scoping.where);
-
-    const sqlText =
-      `SELECT payload FROM ${this.tableName}` + ` WHERE ${where.join(" AND ")}`;
-    const rows = await this.sql.unsafe<{ payload: string }>(sqlText, params);
-
-    const results: SearchResult[] = [];
-    for (const row of rows) {
-      const quad = fromQuadRow({ payload: row.payload });
-      const text = quad.object.value;
-      const base = {
-        subject: quad.subject.value,
-        predicate: quad.predicate.value,
-        graph: quad.graph.value,
-        text,
-      };
-      results.push({
-        id: await buildSearchResultId(base),
-        ...base,
-        score: 1.0,
-      });
-    }
-    return { results };
+    return await keywordScanSearch(this.sql, this.tableName, request);
   }
 
   /**
