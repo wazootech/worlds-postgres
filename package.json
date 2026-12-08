@@ -73,9 +73,9 @@
     "@electric-sql/pglite": "^0.5.6",
     "@electric-sql/pglite-pgvector": "^0.0.5",
     "@rdfjs/types": "^2.0.1",
-    "@wazootech/sparql-engine": "^0.5.8",
-    "@wazootech/worlds-sdk": "^0.11.3",
-    "@wazootech/worlds-sqlite": "^0.8.4"
+    "@wazootech/sparql-engine": "^0.5.15",
+    "@wazootech/worlds-sdk": "^0.11.7",
+    "@wazootech/worlds-sqlite": "^0.8.6"
   },
   "devDependencies": {
     "@langchain/core": "^1.2.9",
