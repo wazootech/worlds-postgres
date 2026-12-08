@@ -95,6 +95,23 @@ test("a literal with U+0000 matches, counts, and deletes like any other", async 
   });
 });
 
+test("values with U+0000 and percent signs stay distinct and exact", async () => {
+  await withFixture(async ({ store }) => {
+    const values = ["%00\u0000", "\u0000\u0000", "%25\u0000", "%\u0000"];
+    await store.applyPatch({
+      insertions: values.map(nulQuad),
+      deletions: [],
+    });
+    assert.deepStrictEqual(
+      (await store.getQuads()).map((q) => q.object.value).sort(),
+      [...values].sort(),
+    );
+    for (const value of values) {
+      assert.equal(await store.countQuads(null, null, literal(value)), 1);
+    }
+  });
+});
+
 test("addQuad and removeQuad handle a literal with U+0000", async () => {
   await withFixture(async ({ store }) => {
     store.addQuad(quad(s, p, literal("x\u0000", "en"), defaultGraph()));
