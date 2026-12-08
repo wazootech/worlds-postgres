@@ -1,6 +1,11 @@
 import type * as rdfjs from "@rdfjs/types";
 import { DataFactory } from "@wazootech/sparql-engine";
-import { termKey } from "@/postgres/term/term-key.ts";
+import {
+  escapeNul,
+  hasNul,
+  storageKey,
+  unescapeNul,
+} from "@/postgres/term/nul-escape.ts";
 
 /**
  * Lossless, JSON-serializable term encoding — the same scheme
@@ -11,12 +16,30 @@ import { termKey } from "@/postgres/term/term-key.ts";
  * indexed representation.
  */
 export type TermRecord =
-  | { t: "N"; v: string } // NamedNode
-  | { t: "B"; v: string } // BlankNode
-  | { t: "V"; v: string } // Variable
+  | ({ t: "N" } & TermValue) // NamedNode
+  | ({ t: "B" } & TermValue) // BlankNode
+  | ({ t: "V" } & TermValue) // Variable
   | { t: "D" } // DefaultGraph
-  | { t: "L"; v: string; lang: string; dir: string; dt: string } // Literal
+  | ({ t: "L"; lang: string; dir: string; dt: string } & TermValue) // Literal
   | { t: "Q"; s: TermRecord; p: TermRecord; o: TermRecord }; // RDF-star triple term
+
+/**
+ * TermValue is a term's value: `v` as it is, or, when the value holds U+0000
+ * (which JSONB can't store), `x` escaped by escapeNul. Rows written before
+ * U+0000 support always use `v`, and SQL that reads `v` sees ordinary values
+ * unchanged.
+ */
+export type TermValue = { v: string } | { x: string };
+
+/** toTermValue stores value as `v`, or escaped as `x` when it holds U+0000. */
+function toTermValue(value: string): TermValue {
+  return hasNul(value) ? { x: escapeNul(value) } : { v: value };
+}
+
+/** fromTermValue reads a value stored by toTermValue. */
+function fromTermValue(value: TermValue): string {
+  return "x" in value ? unescapeNul(value.x) : value.v;
+}
 
 export type QuadRecord = {
   s: TermRecord;
@@ -28,17 +51,17 @@ export type QuadRecord = {
 export function toTermRecord(term: rdfjs.Term): TermRecord {
   switch (term.termType) {
     case "NamedNode":
-      return { t: "N", v: term.value };
+      return { t: "N", ...toTermValue(term.value) };
     case "BlankNode":
-      return { t: "B", v: term.value };
+      return { t: "B", ...toTermValue(term.value) };
     case "Variable":
-      return { t: "V", v: term.value };
+      return { t: "V", ...toTermValue(term.value) };
     case "DefaultGraph":
       return { t: "D" };
     case "Literal":
       return {
         t: "L",
-        v: term.value,
+        ...toTermValue(term.value),
         lang: term.language,
         dir: term.direction ?? "",
         dt: term.datatype.value,
@@ -56,25 +79,26 @@ export function toTermRecord(term: rdfjs.Term): TermRecord {
 export function fromTermRecord(rec: TermRecord): rdfjs.Term {
   switch (rec.t) {
     case "N":
-      return DataFactory.namedNode(rec.v);
+      return DataFactory.namedNode(fromTermValue(rec));
     case "B":
-      return DataFactory.blankNode(rec.v);
+      return DataFactory.blankNode(fromTermValue(rec));
     case "V":
-      return DataFactory.variable(rec.v);
+      return DataFactory.variable(fromTermValue(rec));
     case "D":
       return DataFactory.defaultGraph();
     case "L": {
+      const value = fromTermValue(rec);
       // Reconstruct the literal with its datatype; language-tagged strings
       // carry their language (and optional direction for RDF 1.2).
       if (rec.lang) {
         return rec.dir
-          ? DataFactory.literal(rec.v, {
+          ? DataFactory.literal(value, {
               language: rec.lang,
               direction: rec.dir as "ltr" | "rtl",
             })
-          : DataFactory.literal(rec.v, rec.lang);
+          : DataFactory.literal(value, rec.lang);
       }
-      return DataFactory.literal(rec.v, DataFactory.namedNode(rec.dt));
+      return DataFactory.literal(value, DataFactory.namedNode(rec.dt));
     }
     case "Q":
       // The engine's quad() types are strict about positions, but RDF 1.2
@@ -120,10 +144,10 @@ export interface QuadRow {
 
 export function toQuadRow(quad: rdfjs.Quad): QuadRow {
   return {
-    skey: termKey(quad.subject),
-    pkey: termKey(quad.predicate),
-    okey: termKey(quad.object),
-    gkey: termKey(quad.graph),
+    skey: storageKey(quad.subject),
+    pkey: storageKey(quad.predicate),
+    okey: storageKey(quad.object),
+    gkey: storageKey(quad.graph),
     payload: JSON.stringify(toQuadRecord(quad)),
   };
 }
@@ -137,24 +161,4 @@ export function fromQuadRow(row: Pick<QuadRow, "payload">): rdfjs.Quad {
       ? JSON.parse(row.payload)
       : (row.payload as unknown as QuadRecord);
   return fromQuadRecord(rec);
-}
-
-/**
- * quadKey renders the composite row key for a quad — the four position term
- * keys joined by NUL, the shape of sqlite's composite primary key. Used for
- * delete-by-key and transaction netting.
- */
-export function quadKey(quad: rdfjs.Quad): string {
-  return [
-    termKey(quad.subject),
-    termKey(quad.predicate),
-    termKey(quad.object),
-    termKey(quad.graph),
-  ].join("\u0000");
-}
-
-/** splitQuadKey reverses quadKey back into the four position keys. */
-export function splitQuadKey(key: string): [string, string, string, string] {
-  const parts = key.split("\u0000");
-  return [parts[0]!, parts[1]!, parts[2]!, parts[3]!];
 }

@@ -116,6 +116,15 @@ unindexed until it is run again. A scoped rebuild (`include`/`exclude`) replaces
 only the rows of the quads in scope. The rebuild as a whole is not one
 transaction.
 
+### U+0000 in literals
+
+U+0000 is supported. PostgreSQL `text` and `jsonb` can't hold it, so a term
+value that contains it is stored escaped, in the key columns and in the
+payload's `x` field instead of `v`. Such quads round-trip, match, and delete
+like any other, and keyword search matches them exactly. Values without U+0000
+are stored unchanged. Search chunk rows are search-only text, so there U+0000
+becomes U+FFFD, and a hybrid search result shows U+FFFD in its `text`.
+
 ## Parity
 
 `bun run ci` runs a full-corpus parity suite (`runParitySuite` from

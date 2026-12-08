@@ -1,4 +1,5 @@
 import type { EmbeddedChunk } from "@wazootech/worlds-sdk/search-index/quad-chunker";
+import { replaceNul } from "@/postgres/term/nul-escape.ts";
 import type { PostgresStatement } from "./postgres-commit-driver.ts";
 
 /** escapeLike escapes LIKE wildcards so a quad id prefix match stays exact. */
@@ -44,10 +45,11 @@ export function buildChunkRowStatements(
     localIndexByQuad.set(chunk.quad_id, localIndex + 1);
     return {
       id: `${chunk.quad_id}#${localIndex}`,
-      graph: chunk.graph,
-      subject: chunk.subject,
-      predicate: chunk.predicate,
-      text: chunk.value,
+      // Chunk columns are search-only text, which can't hold U+0000.
+      graph: replaceNul(chunk.graph),
+      subject: replaceNul(chunk.subject),
+      predicate: replaceNul(chunk.predicate),
+      text: replaceNul(chunk.value),
       embedding: vector ? JSON.stringify(Array.from(vector)) : null,
     };
   });
