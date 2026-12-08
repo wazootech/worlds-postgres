@@ -48,12 +48,10 @@ test("parity suite - @wazootech/worlds-postgres agrees with the in-memory refere
       .join("\n"),
   );
 
-  // The reference-gated fixtures must be clean on both stores — any
-  // divergence there is a real parity break, not a declared-category note.
-  const referenceGated = report.results.filter(
-    (r) => r.name !== "rdfStarWorld",
-  );
-  for (const result of referenceGated) {
+  // Every fixture is reference-gated since worlds-sdk 0.11.8, including
+  // rdfStarWorld (triple terms) and typedLiteralsWorld (direction), so any
+  // divergence is a real parity break, not a declared-category note.
+  for (const result of report.results) {
     assert.deepStrictEqual(
       result.ok,
       true,
