@@ -1,3 +1,7 @@
+// PGlite's types use the global `Emscripten` namespace without referencing it,
+// and TypeScript 7 no longer loads `@types` packages on its own. `preserve`
+// keeps this line in dist/index.d.ts, so consumers get the types too.
+/// <reference types="emscripten" preserve="true" />
 /**
  * PGlite adapter — wraps `@electric-sql/pglite` into the `PostgresSql`
  * surface so the Worlds postgres backend runs fully in-memory (WASM

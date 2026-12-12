@@ -8,7 +8,9 @@
   or remove one on purpose.
 - The published package is `dist/`, which `bun run build` makes. Nothing is
   bundled into it: `deps` in `tsdown.config.ts` fails the build if that changes.
-  `dependencies` holds only what the built files import. Only the main export may
+  `dependencies` holds only what the built files import, plus `@types/emscripten`,
+  which PGlite's types need and `src/postgres/sql/pglite-adapter.ts` references
+  for consumers on TypeScript 7. Only the main export may
   load PGlite, so an app that uses `./sdk` with a server doesn't load it.
 - After a change to exports, dependencies or the build, run
   `bun run build && bun run check:package`. Merging a new `version` to `main`
